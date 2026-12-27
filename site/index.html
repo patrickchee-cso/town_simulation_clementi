@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clementi Town Simulator</title>
+<style>
+:root{--bg:#eef0ec;--panel:#fff;--ink:#17201c;--mute:#5d6a64;--line:#d8ddd6;--accent:#0b6e5f}
+@media (prefers-color-scheme:dark){:root{--bg:#111614;--panel:#1a211e;--ink:#e8eeea;--mute:#98a6a0;--line:#2c3631;--accent:#4fc3ac}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px}h1{font-size:28px;margin:0 0 6px}p{margin:0 0 12px}.mut{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:20px 0}
+a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}a.card:hover{border-color:var(--accent)}
+a.card b{display:block;font-size:17px;color:var(--accent);margin-bottom:4px}
+</style></head><body><main>
+<h1>Clementi Town Simulator</h1>
+<p>A simulation of about 102,000 synthetic residents of Clementi, Singapore, through January 2027. They live in real blocks and condos, travel on the real road network, and shop, eat and meet at real places.</p>
+<div class="grid">
+<a class="card" href="/map/"><b>Map</b>Watch any day of the month, minute by minute. Click a resident to follow their day.</a>
+<a class="card" href="/dashboard/"><b>Reports</b>Town profile, daily rhythm, seniors, getting around and spending habits.</a>
+<a class="card" href="/people/"><b>Residents</b>Look up one resident's travel and spending habits.</a>
+</div>
+<p class="mut">No real person is described. Population totals follow Singapore Department of Statistics 2025 figures. Behaviour, routines, prices and spending follow assumptions. Map data © OpenStreetMap contributors.</p>
+</main></body></html>
