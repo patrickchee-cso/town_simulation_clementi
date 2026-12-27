@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Animated map of January 2027, day by day, for synthetic residents of Clementi, Singapore">
+<title>Clementi Town Simulator</title>
+<style>
+:root{--bg:#eef0ec;--panel:#fff;--ink:#17201c;--mute:#5d6a64;--line:#d8ddd6;--road:#fff;--major:#f6d58e;--path:#c9cfc7;--accent:#0b6e5f;--blk:#cfd6d0;
+--c0:#8c9a94;--c1:#e8590c;--c2:#1c64f2;--c3:#7e3fd4;--c4:#d9480f;--c5:#c2255c;--c6:#b08900;--c7:#2b8a3e;--c8:#e03131;--c9:#0c8599}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111614;--panel:#1a211e;--ink:#e8eeea;--mute:#98a6a0;--line:#2c3631;--road:#2f3a35;--major:#5b4e2a;--path:#232c28;--accent:#4fc3ac;--blk:#26302b;
+--c0:#6f7f78;--c1:#ffffff;--c2:#5c9dff;--c3:#b88cff;--c4:#ff922b;--c5:#f783ac;--c6:#ffd43b;--c7:#69db7c;--c8:#ff6b6b;--c9:#3bc9db}}
+:root[data-theme=dark]{--bg:#111614;--panel:#1a211e;--ink:#e8eeea;--mute:#98a6a0;--line:#2c3631;--road:#2f3a35;--major:#5b4e2a;--path:#232c28;--accent:#4fc3ac;--blk:#26302b;
+--c0:#6f7f78;--c1:#ffffff;--c2:#5c9dff;--c3:#b88cff;--c4:#ff922b;--c5:#f783ac;--c6:#ffd43b;--c7:#69db7c;--c8:#ff6b6b;--c9:#3bc9db}
+:root:not([data-theme=dark]){--c1:#111}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--c1:#fff}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 330px;height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:15px;margin:0}
+h1 small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+#daybox{display:flex;gap:2px}#daybox button{padding:5px 9px}
+header nav a{color:var(--ink);font-size:13px}
+#clock{font:700 26px/1 ui-monospace,monospace;min-width:5ch}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+#play{background:var(--accent);color:var(--panel);border-color:var(--accent);min-width:74px}
+#time{flex:1;min-width:160px;accent-color:var(--accent);padding:0}
+#mapwrap{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#legend{position:absolute;left:8px;bottom:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+#legend button{pointer-events:auto;font-size:12px;padding:2px 8px;display:flex;gap:6px;align-items:center}
+#legend button[aria-pressed=false]{opacity:.4}
+#legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+#msg{position:absolute;left:12px;right:12px;top:40%;text-align:center;pointer-events:none;z-index:1}
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+#zoom button{width:34px;height:34px;padding:0}
+#credit{position:absolute;left:8px;top:6px;font-size:10px;color:var(--mute)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px;min-height:0}
+aside h2{font-size:13px;margin:16px 0 6px}
+aside h2:first-child{margin-top:0}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.link{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 0}
+.mute{color:var(--mute);font-size:12px}
+.now{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+#find{width:100%;margin-bottom:10px}
+@media (max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 58% 1fr}aside{border-left:0;border-top:1px solid var(--line)}#legend button{font-size:11px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1><a href="/" style="color:inherit;text-decoration:none">Clementi Town Simulator</a><small id="sub">All of Clementi · synthetic residents · January 2027</small></h1>
+<nav><a href="/dashboard/">Reports</a> · <a href="/people/">Residents</a></nav>
+<span id="daybox"><button id="prev" aria-label="Previous day">‹</button><select id="day" aria-label="Day"></select><button id="next" aria-label="Next day">›</button></span>
+<div id="clock" aria-live="off">07:00</div>
+<button id="play">Play</button>
+<label>Speed <select id="speed"><option value="1">1 min/s</option><option value="5" selected>5 min/s</option><option value="15">15 min/s</option><option value="60">1 hour/s</option><option value="240">4 hours/s</option></select></label>
+<input id="time" type="range" min="0" max="1439" value="420" aria-label="Time of day">
+<label>Colour by <select id="colour"><option value="act">Activity</option><option value="age">Age group</option></select></label>
+</header>
+<div id="mapwrap">
+<canvas id="map" aria-label="Map of residents"></canvas>
+<div id="msg" role="status">Loading Clementi…</div>
+<div id="credit">Map data © OpenStreetMap contributors</div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show whole area">⌂</button></div>
+<div id="legend"></div>
+</div>
+<aside>
+<input id="find" placeholder="Resident ID, block or postcode, e.g. 335" aria-label="Find resident or block">
+<div id="side"></div>
+</aside>
+</div>
+<script>addEventListener("error",e=>{const m=document.getElementById("msg");if(m){m.hidden=false;m.textContent="The simulator hit an error: "+e.message}});</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+async function unpack(name){const r=await fetch("data/"+name+".bin");if(!r.ok)throw new Error("Could not load "+name+" ("+r.status+")");const ab=await r.arrayBuffer(),hl=new DataView(ab).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));
+ const buf=await new Response(new Blob([new Uint8Array(ab,4+hl)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ const T={uint8:Uint8Array,uint16:Uint16Array,uint32:Uint32Array,int16:Int16Array};
+ const a={};for(const[k,t,off,len]of j.sec)a[k]=new T[t](buf,off,len);return{meta:j.meta,a}}
+(async()=>{
+const[core,routes]=await Promise.all([unpack("core"),unpack("routes")]);
+const M=core.meta,A=core.a,N=M.n,P=M.places,B=M.biz,DAYS=M.days;
+const D={roads:M.roads,acts:M.acts};
+const age=A.age,home=A.home,hh=A.hhn,inc=A.inc,mem=A.mem;
+const attr=k=>i=>M.attrs[k][A[k][i]];
+const sex=attr("sex"),eth=attr("ethnicity"),rel=attr("relationship"),att=attr("attending"),lab=attr("labour_status"),occ=attr("occupation"),dif=attr("activity_difficulty");
+const pid=i=>"P"+String(hh[i]).padStart(6,"0")+"-"+String(mem[i]).padStart(2,"0");
+const households=[],residentsOf={};
+for(let i=0;i<N;i++){(households[hh[i]]??=[]).push(i);(residentsOf[home[i]]??=[]).push(i)}
+// routes
+const RS=routes.a.start,XY=routes.a.xy,CUM=new Float32Array(XY.length/2);
+for(let r=0;r<RS.length-1;r++)for(let v=RS[r]+1;v<RS[r+1];v++)CUM[v]=CUM[v-1]+Math.hypot(XY[2*v]-XY[2*v-2],XY[2*v+1]-XY[2*v-1]);
+// one day
+const first=new Uint32Array(N+1),otherOut=new Uint32Array(N),otherRest=new Uint32Array(N);
+let DY,meets=[],meetsOf=new Map(),NB=0,bt,bp,bb_,bc,day=3,wanted=3;
+const cache=new Map();
+function getDay(n){if(!cache.has(n)){const p=unpack("d"+String(n+1).padStart(2,"0"));p.catch(()=>cache.delete(n));cache.set(n,p);while(cache.size>3)cache.delete(cache.keys().next().value)}return cache.get(n)}
+function useDay(n,d){day=n;const a=DY=d.a;for(let i=0;i<N;i++)first[i+1]=first[i]+a.nseg[i];
+ meets=[];meetsOf=new Map();let o=0;
+ for(let k=0;k<a.mt.length;k++){const who=a.mi.subarray(o,o+=a.mn[k]);meets.push([d.meta.types[a.mt[k]],a.ms[k],a.me[k],a.mp[k],who]);
+  for(const i of who){let l=meetsOf.get(i);l?l.push(k):meetsOf.set(i,[k])}}
+ bt=a.bt;bp=a.bp;bb_=a.bb;bc=a.bc;NB=bt.length;
+ otherOut.fill(0);otherRest.fill(0);a.oi.forEach((i,k)=>otherOut[i]=a.oc[k]);a.ri.forEach((i,k)=>otherRest[i]=a.rc[k])}
+const dayName=n=>new Date(DAYS[n][0]+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+(DAYS[n][1]==="public holiday"?" · holiday":"");
+const PLACE_NAME={"Clementi Food Centre":"Clementi 448 Market & Food Centre"};P.forEach(p=>p[0]=PLACE_NAME[p[0]]??p[0]);
+const ANCHORS=["The Clementi Mall","Grantral Mall @ Clementi","Clementi 448 Market & Food Centre"].map(n=>P.findIndex(p=>p[0]===n));
+const CAT={groceries:"Groceries",eating_out:"Food and drink",clothing:"Clothing",household:"Household goods",health:"Health",info_comm:"Phones and tech",recreation:"Books, gifts, sport",personal:"Beauty and accessories"};
+const money=c=>"$"+(c/100).toLocaleString(undefined,{maximumFractionDigits:c<10000?2:0,minimumFractionDigits:c<10000?2:0});
+function sales(){const bs=new Float64Array(B.length),bn=new Int32Array(B.length);let j=0;for(;j<NB&&bt[j]<=t;j++){bs[bb_[j]]+=bc[j];bn[bb_[j]]++}return{bs,bn,upto:j}}
+const bizRow=(b,s,where)=>btn("biz",b,`${esc(B[b][0])} <span class="mute">${esc(B[b][2])}</span><br><span class="mute">${where?esc(B[b][1])+" · ":""}${s.bn[b]} sales · ${money(s.bs[b])}</span>`);
+const AGE=[["0–6",6],["7–16",16],["17–39",39],["40–64",64],["65+",200]];
+// legend groups
+const ACTG=["At home","Travelling","School","Work","Eating","Shopping","Social","Exercise / play","Clinic","Errand"];
+const ACTMAP=[0,2,3,4,5,7,7,6,8,-1,3,9,9];   // index into ACTG for each D.acts entry; -1 = out of town
+const AGEC=[5,6,2,7,3];
+const ageGroup=Uint8Array.from(age,a=>AGE.findIndex(g=>a<=g[1]));
+let mode="act",hidden=new Set(),t=480,playing=false,sel=null,follow=false;
+// per-resident state at time t
+const X=new Float32Array(N),Y=new Float32Array(N),G=new Int8Array(N),AT=new Int32Array(N);
+const jx=new Float32Array(N),jy=new Float32Array(N);
+for(let i=0;i<N;i++){const h=k=>{let x=Math.imul(i+k,0x9E3779B1);x^=x>>>15;x=Math.imul(x,0x85EBCA6B);x^=x>>>13;return(x>>>0)/4294967296},a=h(1)*6.2832,r=Math.sqrt(h(100003));jx[i]=Math.cos(a)*r;jy[i]=Math.sin(a)*r}
+const code0=0xFFFFFFFF,pos=[0,0];
+function along(code,f){const r=code>>>1;if(code&1)f=1-f;const s=RS[r],e=RS[r+1]-1,L=CUM[e]*f;let lo=s,hi=e;while(hi-lo>1){const m=lo+hi>>1;CUM[m]<=L?lo=m:hi=m}
+ const u=(L-CUM[lo])/(CUM[hi]-CUM[lo]||1);pos[0]=XY[2*lo]+(XY[2*hi]-XY[2*lo])*u;pos[1]=XY[2*lo+1]+(XY[2*hi+1]-XY[2*lo+1])*u;return pos}
+function segAt(i,t){let k=-1;for(let j=first[i],e=first[i+1];j<e;j++){if(DY.dep[j]<=t)k=j;else break}return k}
+function stateAt(i,t){const k=segAt(i,t);if(k<0)return{place:home[i],act:0};
+ const place=DY.place[k],act=DY.act[k],dep=DY.dep[k],arr=DY.arr[k];
+ if(t<arr&&DY.path[k]!==code0)return{place,act,path:DY.path[k],f:(t-dep)/(arr-dep),dep,arr};
+ return{place,act}}
+let counts=new Int32Array(ACTG.length),out=0,occupancy=new Int32Array(P.length);
+function update(){counts.fill(0);occupancy.fill(0);out=0;const{dep,arr,place,act,path}=DY;
+ for(let i=0;i<N;i++){const k=segAt(i,t);let p=home[i],a=0;
+  if(k>=0){p=place[k];a=act[k];
+   if(t<arr[k]&&path[k]!==code0){const q=along(path[k],(t-dep[k])/(arr[k]-dep[k]));X[i]=q[0]+jx[i]*3;Y[i]=q[1]+jy[i]*3;G[i]=1;AT[i]=-1;counts[1]++;continue}}
+  const g=ACTMAP[a];G[i]=g;AT[i]=p;if(g<0){out++;continue}occupancy[p]++;counts[g]++}
+ for(let i=0;i<N;i++){const p=AT[i];if(p<0||G[i]<0)continue;const R=Math.min(70,5+1.3*Math.sqrt(occupancy[p]));X[i]=P[p][2]+jx[i]*R;Y[i]=P[p][3]+jy[i]*R}}
+// view
+const cv=$("map"),cx=cv.getContext("2d"),base=document.createElement("canvas"),bx=base.getContext("2d"),dots=document.createElement("canvas"),dx=dots.getContext("2d");let baseKey="",img,pix;let W=0,H=0,dpr=1,view={x:0,y:0,k:.3};
+const homes=P.filter(p=>p[1]==="home");
+const bb=[Math.min(...homes.map(p=>p[2])),Math.min(...homes.map(p=>p[3])),Math.max(...homes.map(p=>p[2])),Math.max(...homes.map(p=>p[3]))];
+function fit(){view.x=(bb[0]+bb[2])/2;view.y=(bb[1]+bb[3])/2;view.k=Math.min(W/(bb[2]-bb[0]+260),H/(bb[3]-bb[1]+260));draw()}
+const sx=x=>(x-view.x)*view.k+W/2,sy=y=>(y-view.y)*view.k+H/2;
+let css={};function readCss(){const s=getComputedStyle(document.documentElement);for(const n of ["bg","panel","ink","mute","road","major","path","accent","blk",..."0123456789".split("").map(d=>"c"+d)])css[n]=s.getPropertyValue("--"+n).trim()}
+const blockNo=n=>n.startsWith("Blk ")?n.split(" ")[1]:(n.match(/(\S+) \(\d{6}\)$/)??[,""])[1];
+function text(s,x,y,bold){cx.font=(bold?"600 ":"")+"11px system-ui";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle=css.bg;cx.strokeText(s,x,y);cx.fillStyle=css.ink;cx.fillText(s,x,y)}
+function ring(i,color,r){cx.beginPath();cx.arc(sx(X[i]),sy(Y[i]),r,0,7);cx.strokeStyle=color;cx.lineWidth=2.5;cx.stroke()}
+function draw(){
+ if(!DY)return;
+ if(follow&&sel?.type==="person"&&G[sel.id]>=0){view.x=X[sel.id];view.y=Y[sel.id]}
+ const k=view.k,key=[view.x,view.y,k,cv.width,cv.height,css.bg].join();
+ if(key!==baseKey){baseKey=key;base.width=cv.width;base.height=cv.height;bx.setTransform(dpr,0,0,dpr,0,0);bx.fillStyle=css.bg;bx.fillRect(0,0,W,H);bx.lineCap="round";bx.lineJoin="round";
+  for(const[cls,color,w]of[[2,css.path,2],[1,css.road,7],[0,css.major,13]]){bx.beginPath();for(const r of D.roads)if(r[0]===cls){const p=r[1];bx.moveTo(sx(p[0]),sy(p[1]));for(let j=2;j<p.length;j+=2)bx.lineTo(sx(p[j]),sy(p[j+1]))}bx.strokeStyle=color;bx.lineWidth=Math.max(cls===2?.5:1,w*k*(cls===2?.8:1));bx.stroke()}
+  bx.fillStyle=css.blk;for(const p of homes){const s=34*k;bx.fillRect(sx(p[2])-s/2,sy(p[3])-s/2,s,s)}}
+ cx.setTransform(1,0,0,1,0,0);cx.drawImage(base,0,0);
+ // residents: written straight into a pixel buffer so that 100,000 of them stay quick
+ const Wp=cv.width,Hp=cv.height;if(!img||img.width!==Wp||img.height!==Hp){dots.width=Wp;dots.height=Hp;img=dx.createImageData(Wp,Hp);pix=new Uint32Array(img.data.buffer)}
+ pix.fill(0);
+ const size=Math.max(1.5,Math.min(7,k*3.2))*dpr,col=[];
+ for(let c=0;c<10;c++){const h=css["c"+c],v=parseInt(h.length===4?h.replace(/#(.)(.)(.)/,"$1$1$2$2$3$3"):h.slice(1),16);col[c]=((c===0&&mode==="act"?150:235)<<24|(v&255)<<16|(v&0xFF00)|v>>16)>>>0}
+ for(const pass of[0,1])for(let i=0;i<N;i++){const g=G[i];if(g<0||(g===0?0:1)!==pass||hidden.has(mode==="act"?g:-1))continue;
+  const s=Math.round(g===1&&mode==="act"?size*1.15:size)||1,x=Math.round((X[i]-view.x)*k*dpr+Wp/2-s/2),y=Math.round((Y[i]-view.y)*k*dpr+Hp/2-s/2);
+  if(x<0||y<0||x+s>Wp||y+s>Hp)continue;const v=col[mode==="act"?g:AGEC[ageGroup[i]]];
+  for(let r=0,o=y*Wp+x;r<s;r++,o+=Wp)for(let q=0;q<s;q++)pix[o+q]=v}
+ dx.putImageData(img,0,0);cx.drawImage(dots,0,0);cx.setTransform(dpr,0,0,dpr,0,0);cx.lineCap="round";cx.lineJoin="round";
+ // meet-ups happening now
+ const live=meets.filter(m=>m[1]<=t&&t<m[2]),at={};for(const m of live)(at[m[3]]??=[]).push(m);
+ for(const[p,ms]of Object.entries(at)){const q=P[p],x=sx(q[2]),y=sy(q[3]),R=Math.max(7,Math.min(70,5+1.3*Math.sqrt(occupancy[p]))*k+3);
+  cx.beginPath();cx.arc(x,y,R,0,7);cx.strokeStyle=css.accent;cx.lineWidth=2;cx.stroke();
+  if(k>2&&(ms.length===1||k>3.5))text(ms.length===1?`${ms[0][0]} · ${ms[0][4].length}`:`${ms.length} meet-ups`,x,y-R-4,true)}
+ // place names
+ for(let n=0;n<P.length;n++){const p=P[n],c=p[1];if(c==="home"){if(k>1.6)text(blockNo(p[0]),sx(p[2]),sy(p[3])+4);continue}
+  const major=c==="mrt"||c==="mall"||c.endsWith("school")&&c!=="preschool"||c==="road exit"||c==="community";
+  if(ANCHORS.includes(n))continue;
+  const px=sx(p[2]),py=sy(p[3]);if(px<-60||py<-20||px>W+60||py>H+20)continue;
+  if(!(major&&k>.4)&&!(k>1.6&&c!=="bus stop"&&c!=="preschool"&&c!=="playground"))continue;
+  if(c==="community"&&k<.8)continue;cx.fillStyle=css.ink;cx.fillRect(sx(p[2])-3,sy(p[3])-3,6,6);text(p[0],sx(p[2]),sy(p[3])-7,major)}
+ // the three destinations
+ {const s=sales();for(const p of ANCHORS){let v=0;B.forEach((b,i)=>{if(b[6]===p)v+=s.bs[i]});const x=sx(P[p][2]),y=sy(P[p][3]);
+  const label=P[p][0].replace(" @ Clementi","").replace("Clementi 448 Market & Food Centre","448 Hawker Centre")+" · $"+(v/1e5).toFixed(1)+"k";
+  cx.font="600 12px system-ui";cx.textAlign="center";const w=cx.measureText(label).width+14,dy=P[p][0].startsWith("Grantral")?14:P[p][0].startsWith("The")?-30:30;
+  cx.fillStyle=css.accent;cx.fillRect(x-w/2,y+dy-9,w,18);cx.fillStyle=css.panel;cx.fillText(label,x,y+dy+4)}}
+ // selection
+ if(sel?.type==="person"){const i=sel.id,s=stateAt(i,t);
+  if(s.path!==undefined){cx.beginPath();const r=s.path>>>1;cx.moveTo(sx(XY[2*RS[r]]),sy(XY[2*RS[r]+1]));for(let v=RS[r]+1;v<RS[r+1];v++)cx.lineTo(sx(XY[2*v]),sy(XY[2*v+1]));cx.strokeStyle=css.accent;cx.lineWidth=3;cx.setLineDash([6,5]);cx.stroke();cx.setLineDash([])}
+  for(const j of households[hh[i]])if(j!==i&&G[j]>=0)ring(j,css.c2,6);
+  for(const m of liveMeets(i))for(const j of m[4])if(j!==i){cx.beginPath();cx.moveTo(sx(X[i]),sy(Y[i]));cx.lineTo(sx(X[j]),sy(Y[j]));cx.strokeStyle=css.accent;cx.lineWidth=2;cx.stroke();ring(j,css.accent,5)}
+  if(G[i]>=0){ring(i,css.ink,10);text(pid(i),sx(X[i]),sy(Y[i])-14,true)}}
+ if(sel?.type==="place"){const p=P[sel.id];cx.beginPath();cx.arc(sx(p[2]),sy(p[3]),16,0,7);cx.strokeStyle=css.ink;cx.lineWidth=2.5;cx.stroke()}
+}
+const liveMeets=i=>(meetsOf.get(i)??[]).map(k=>meets[k]).filter(m=>m[1]<=t&&t<m[2]);
+// side panel
+const hm=m=>String(m/60|0).padStart(2,"0")+":"+String(m%60|0).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
+const btn=(kind,id,label,now)=>`<button class="link${now?" now":""}" data-k="${kind}" data-i="${id}">${label}</button>`;
+const what=i=>{const s=stateAt(i,t);if(s.path!==undefined)return"Travelling to "+P[s.place][0];if(ACTMAP[s.act]<0)return"Out of town";return D.acts[s.act]+" · "+P[s.place][0]};
+function side(){let h="";
+ if(!sel){h+=`<h2>${dayName(day)} at ${hm(t)}</h2>`+row("Residents",N.toLocaleString())+ACTG.map((g,j)=>counts[j]?row(g,counts[j].toLocaleString()):"").join("")+row("Out of town",out.toLocaleString());
+  const live=meets.map((m,k)=>[m,k]).filter(([m])=>m[1]<=t&&t<m[2]);
+  h+=`<h2>Meet-ups now (${live.length})</h2>`+(live.slice(0,30).map(([m,k])=>btn("meet",k,`${m[0]} · ${m[4].length} people<br><span class="mute">${esc(P[m[3]][0])}, ${hm(m[1])}</span>`)).join("")||'<p class="mute">None at this time. Try 08:30, 17:45 or 20:00.</p>');
+  {const s=sales();let tot=0;const where={},cat={};B.forEach((b,i)=>{tot+=s.bs[i];where[b[1]]=(where[b[1]]||0)+s.bs[i];cat[b[3]]=(cat[b[3]]||0)+s.bs[i]});
+  let sp=`<h2>Spent in Clementi shops by ${hm(t)}</h2>`+row("Total",money(tot))+Object.entries(where).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(esc(k),money(v))).join("");
+  sp+="<h2>Open a destination</h2>"+ANCHORS.map(p=>btn("place",p,esc(P[p][0]))).join("");
+  if(tot){sp+="<h2>By type</h2>"+Object.entries(cat).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(CAT[k],money(v))).join("");
+  sp+="<h2>Busiest businesses</h2>"+B.map((b,i)=>i).filter(i=>B[i][7]&&s.bn[i]).sort((a,b)=>s.bn[b]-s.bn[a]).slice(0,8).map(i=>bizRow(i,s,true)).join("")}
+  h=h.replace("<h2>Meet-ups now",sp+"<h2>Meet-ups now")}
+  h+='<p class="mute">Purchases are simulated. Shop names are real; prices, popularity and buying habits are assumptions.</p>';
+  h+='<p class="mute">Click a dot, a block or a place on the map. Residents are invented to match neighbourhood statistics. Their timings and choices are assumptions, not observed behaviour.</p>';
+ }else if(sel.type==="person"){const i=sel.id;
+  h+=btn("town",0,"← Town overview")+`<h2>${pid(i)} <span class="mute">synthetic resident</span></h2><p>${esc(what(i))}</p>`;
+  h+=`<button id="follow" aria-pressed="${follow}">${follow?"Stop following":"Follow on map"}</button><div style="margin-top:8px">`;
+  h+=row("Age, sex",age[i]+", "+(sex(i)==="M"?"male":"female"))+row("Ethnicity",eth(i))+row("Home",btn("place",home[i],esc(P[home[i]][0])))+row("Household role",esc(rel(i).replaceAll("_"," ")))+row("Studying",esc(att(i)))+row("Work status",esc(lab(i)));
+  if(occ(i))h+=row("Occupation",esc(occ(i)));if(inc[i])h+=row("Monthly income","$"+inc[i].toLocaleString());h+=row("Activity difficulty",esc(dif(i)))+"</div>";
+  {let list="",sum=0;for(let j=0;j<NB;j++)if(bp[j]===i){if(bt[j]<=t)sum+=bc[j];list+=btn("biz",bb_[j],`${hm(bt[j])} ${esc(B[bb_[j]][0])} · ${money(bc[j])}<br><span class="mute">${CAT[B[bb_[j]][3]]}${bt[j]>t?" · later today":""}</span>`)}
+  h+=`<h2>Purchases (${money(sum)} so far)</h2>`+(list||'<p class="mute">No purchase at a named shop on this day.</p>');
+  if(otherOut[i])h+=row("Spent outside town (estimate)",money(otherOut[i]));if(otherRest[i])h+=row("Spending not tied to a shop (estimate)",money(otherRest[i]))}
+  h+="<h2>Household</h2>"+households[hh[i]].filter(j=>j!==i).map(j=>btn("person",j,`${pid(j)} · age ${age[j]}, ${sex(j)}<br><span class="mute">${esc(what(j))}</span>`)).join("")||"";
+  if(households[hh[i]].length<2)h+='<p class="mute">Lives alone.</p>';
+  h+=`<h2>Their ${dayName(day)} (click to jump)</h2>`;
+  const list_=[[0,0,home[i]]];for(let j=first[i];j<first[i+1];j++)list_.push([DY.arr[j],DY.act[j],DY.place[j],DY.dep[j]]);
+  h+=list_.map((d,n)=>{const end=n+1<list_.length?list_[n+1][3]:1440;return btn("time",d[0],`${hm(d[0])} ${D.acts[d[1]]}<br><span class="mute">${ACTMAP[d[1]]<0?"beyond the town":esc(P[d[2]][0])}</span>`,t>=d[0]&&t<end)}).join("");
+  const ms=(meetsOf.get(i)??[]).map(k=>meets[k]);
+  if(ms.length)h+="<h2>Meet-ups</h2>"+ms.map(m=>btn("time",m[1],`${hm(m[1])} ${m[0]}<br><span class="mute">with ${Array.from(m[4].filter(j=>j!==i).slice(0,8),pid).join(", ")}${m[4].length>9?` and ${m[4].length-9} more`:""}</span>`,m[1]<=t&&t<m[2])).join("");
+ }else if(sel.type==="biz"){const b=sel.id,q=B[b],s=sales(),ages=AGE.map(()=>0),who=[];
+  for(let j=0;j<s.upto;j++)if(bb_[j]===b){ages[AGE.findIndex(a=>age[bp[j]]<=a[1])]++;who.push(j)}
+  h+=btn("town",0,"← Town overview")+`<h2>${esc(q[0])}</h2><p class="mute">${q[7]?"Real business":"Stand-in entry"}</p>`+row("Location",btn("place",q[6],esc(q[1])+" "+esc(q[2])))+row("Type",CAT[q[3]]||"—")+row("Price range (assumed)",`$${q[4]}–$${q[5]}`)+row("Sales by "+hm(t),s.bn[b])+row("Takings",money(s.bs[b]));
+  if(who.length)h+="<h2>Buyers by age</h2>"+AGE.map((a,k)=>row(a[0],ages[k])).join("")+"<h2>Latest sales</h2>"+who.slice(-15).reverse().map(j=>btn("person",bp[j],`${hm(bt[j])} ${pid(bp[j])} · ${money(bc[j])}<br><span class="mute">age ${age[bp[j]]}, ${sex(bp[j])}</span>`)).join("");
+ }else{const p=sel.id,here=[];for(let i=0;i<N;i++)if(AT[i]===p&&G[i]>=0)here.push(i);
+  h+=btn("town",0,"← Town overview")+`<h2>${esc(P[p][0])}</h2><p class="mute">${esc(P[p][1])}</p>`+row("Here now",here.length.toLocaleString());
+  if(residentsOf[p])h+=row("Residents",residentsOf[p].length.toLocaleString());
+  {const s=sales(),ids=B.map((b,i)=>i).filter(i=>B[i][6]===p);if(ids.length){const money_=ids.reduce((a,i)=>a+s.bs[i],0);h+=row("Takings by "+hm(t),money(money_))+row("Sales",ids.reduce((a,i)=>a+s.bn[i],0))+`<h2>Businesses (${ids.length})</h2><div style="max-height:320px;overflow:auto">`+ids.sort((a,b)=>s.bs[b]-s.bs[a]).map(i=>bizRow(i,s)).join("")+"</div>"}}
+  h+="<h2>Who is here</h2>"+(here.slice(0,60).map(i=>btn("person",i,`${pid(i)} · age ${age[i]}, ${sex(i)}<br><span class="mute">${esc(what(i))}</span>`)).join("")||'<p class="mute">Nobody right now.</p>')+(here.length>60?`<p class="mute">and ${here.length-60} more</p>`:"")}
+ $("side").innerHTML=h;
+ const f=$("follow");if(f)f.onclick=()=>{follow=!follow;if(follow&&view.k<1.8)view.k=1.8;refresh()}}
+function legend(){const items=mode==="act"?ACTG.map((g,j)=>[g,j,j]):AGE.map((a,j)=>["Age "+a[0],AGEC[j],null]);
+ $("legend").innerHTML=items.map(([g,c,key])=>`<button ${key===null?"":`data-g="${key}"`} aria-pressed="${!hidden.has(key)}"><i style="background:var(--c${c})"></i>${g}</button>`).join("")}
+function refresh(){update();draw();side();$("clock").textContent=hm(t);$("time").value=t|0}
+function select(type,id){sel=type?{type,id}:null;if(type!=="person")follow=false;refresh();document.querySelector("aside").scrollTop=0}
+$("side").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
+ if(k==="day")return void go(i);
+ if(k==="town")select();else if(k==="time"){t=i;playing=false;$("play").textContent="Play";refresh()}
+ else if(k==="meet"){const m=meets[i];view.x=P[m[3]][2];view.y=P[m[3]][3];view.k=Math.max(view.k,2.2);select("person",m[4].find(j=>stateAt(j,t).place===m[3])??m[4][0])}
+ else if(k==="biz")select("biz",i);
+ else if(k==="person"){select("person",i);if(G[i]>=0){view.x=X[i];view.y=Y[i];view.k=Math.max(view.k,1.5);draw()}}
+ else{view.x=P[i][2];view.y=P[i][3];view.k=Math.max(view.k,1.5);select("place",i)}};
+$("legend").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=+b.dataset.g;hidden.has(g)?hidden.delete(g):hidden.add(g);legend();draw()};
+$("colour").onchange=e=>{mode=e.target.value;hidden.clear();legend();draw()};
+$("time").oninput=e=>{t=+e.target.value;refresh()};
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"Pause":"Play"};
+$("find").onchange=e=>{const q=e.target.value.trim().toUpperCase().replace(/^BLK\s*/,"");if(!q)return;
+ const m=q.match(/^P?(\d{1,6})-(\d{1,2})$/);
+ if(m){const i=households[+m[1]]?.find(j=>mem[j]===+m[2]);if(i!==undefined){select("person",i);if(G[i]>=0){view.x=X[i];view.y=Y[i];view.k=2;draw()}return}}
+ const found=[];P.forEach((p,n)=>{if(p[1]==="home"&&(blockNo(p[0]).toUpperCase()===q||p[0].includes("("+q+")")))found.push(n)});
+ if(!found.length){const n=P.findIndex(p=>p[1]!=="home"&&p[0].toUpperCase().includes(q));if(n>=0)found.push(n)}
+ if(found.length===1){const p=found[0];view.x=P[p][2];view.y=P[p][3];view.k=2.2;select("place",p)}
+ else $("side").innerHTML=found.length?"<h2>Which one?</h2>"+found.map(p=>btn("place",p,esc(P[p][0]))).join(""):"<p>No resident, block or place matches that.</p>"};
+// days
+DAYS.forEach((d,n)=>$("day").add(new Option(dayName(n),n)));
+async function go(n){if(n<0||n>=DAYS.length)return;wanted=n;$("day").value=n;$("msg").hidden=false;$("msg").textContent="Loading "+dayName(n)+"…";
+ try{const d=await getDay(n);if(wanted!==n)return;useDay(n,d);$("msg").hidden=true;refresh()}
+ catch(e){if(wanted===n){$("msg").textContent="Could not load that day. Check your connection and pick it again.";$("day").value=day}}
+ $("prev").disabled=day===0;$("next").disabled=day===DAYS.length-1}
+$("day").onchange=e=>go(+e.target.value);$("prev").onclick=()=>go(wanted-1);$("next").onclick=()=>go(wanted+1);
+function zoom(f,px=W/2,py=H/2){const k=Math.max(.04,Math.min(8,view.k*f)),wx=(px-W/2)/view.k+view.x,wy=(py-H/2)/view.k+view.y;view.k=k;view.x=wx-(px-W/2)/k;view.y=wy-(py-H/2)/k;draw()}
+$("zin").onclick=()=>zoom(1.5);$("zout").onclick=()=>zoom(1/1.5);$("zfit").onclick=()=>{follow=false;fit()};
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+const ptr=new Map();let moved=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);if(ptr.size===1)moved=0};
+cv.onpointermove=e=>{const a=ptr.get(e.pointerId);if(!a)return;const n=[e.offsetX,e.offsetY];
+ if(ptr.size===1){view.x-=(n[0]-a[0])/view.k;view.y-=(n[1]-a[1])/view.k;moved+=Math.abs(n[0]-a[0])+Math.abs(n[1]-a[1]);if(moved>4)follow=false;ptr.set(e.pointerId,n);draw()}
+ else{const o=[...ptr].find(q=>q[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(n[0]-o[0],n[1]-o[1]);ptr.set(e.pointerId,n);moved=99;if(d0)zoom(d1/d0,(n[0]+o[0])/2,(n[1]+o[1])/2)}};
+cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.onpointerup=e=>{ptr.delete(e.pointerId);if(moved>4)return;const x=e.offsetX,y=e.offsetY;
+ let p=-1,bp=14;P.forEach((q,j)=>{const d=Math.hypot(sx(q[2])-x,sy(q[3])-y);if(d<bp){bp=d;p=j}});
+ let i=-1,bi=9;for(let j=0;j<N;j++){if(G[j]<0||hidden.has(G[j]))continue;const d=Math.hypot(sx(X[j])-x,sy(Y[j])-y);if(d<bi){bi=d;i=j}}
+ if(i>=0&&view.k>.8)select("person",i);else if(p>=0)select("place",p);else if(i>=0)select("person",i)};
+function resize(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr}
+let last=0,lastSide=0;
+function tick(now){const dt=Math.min(.1,(now-last)/1000||0);last=now;
+ if(playing&&wanted===day){t+=dt*+$("speed").value;if(t>=1439){if(day<DAYS.length-1){t=0;go(day+1)}else{t=1439;playing=false;$("play").textContent="Play"}}
+  update();draw();$("clock").textContent=hm(t);$("time").value=t|0;if(now-lastSide>900){lastSide=now;const a=document.querySelector("aside"),y=a.scrollTop;side();a.scrollTop=y}}
+ requestAnimationFrame(tick)}
+let fitted=false;
+function layout(){resize();if(W<50||H<50)return;if(fitted)draw();else{fitted=true;fit()}}
+new ResizeObserver(layout).observe(cv);
+const themed=()=>{readCss();draw()};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",themed);
+new MutationObserver(themed).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+useDay(day,await getDay(day));readCss();legend();update();$("day").value=day;layout();refresh();$("msg").hidden=true;requestAnimationFrame(tick);
+window.sim={step(m){t=m;update();draw()},go,view,get day(){return day},select,refresh};
+})().catch(e=>{const m=document.getElementById("msg");m.hidden=false;m.textContent="The simulator hit an error: "+e.message});
+</script>
+</body>
+</html>
